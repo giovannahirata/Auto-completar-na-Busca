@@ -2,8 +2,8 @@
 
 ## Etapa 1: Setup & Infraestrutura
 - [x] #1 Configurar estrutura base do repositório, TASKS.md e COMMENTS.md [PR #1]
-- [ ] #2 Configurar ambiente Docker (docker-compose.yml para Front + Back)
-- [ ] #3 Configurar esteira de CI no GitHub Actions (Linter e Testes)
+- [x] #2 Configurar ambiente Docker (docker-compose.yml para Front + Back) [PR #2]
+- [x] #3 Configurar esteira de CI no GitHub Actions (Linter e Testes) [PR #2]
 
 ## Etapa 2: Backend & GraphQL
 - [ ] #4 Definir dataset de sugestões e script de povoamento/carga automatizado
