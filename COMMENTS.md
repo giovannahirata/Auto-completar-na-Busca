@@ -36,4 +36,31 @@ O desafio requer uma aplicação de busca com autocompletar composta por Fronten
 ---
 
 ### Desafios e aprendizados
-- **Permissão de Workflow no Git:** Ao tentar subir o arquivo `.github/workflows/ci.yml`, o envio foi recusado por falta do escopo `workflow` no Personal Access Token (PAT). O token foi reconfigurado com os privilégios adequados, garantindo a execução do CI.
+- **Permissão de Workflow no Git:** ao tentar subir o arquivo `.github/workflows/ci.yml`, o envio foi recusado por falta do escopo `workflow` no Personal Access Token (PAT). O token foi reconfigurado com os privilégios adequados, garantindo a execução do CI.
+
+## Etapa 2: Backend e GraphQL
+
+### Decisões de Arquitetura e Código
+- **Normalização de Texto:** foi implementada a função `normalizeText` para remover acentos e *case-sensitivity* durante a comparação em memória. O usuário pode digitar "ônus" ou "ONUS" e o sistema encontrará a correspondência correta, mantendo e retornando o dado original formatado.
+- **Isolamento de regras:** as restrições de mínimo de 4 caracteres e máximo de 20 resultados foram garantidas na camada do resolver do GraphQL. Isso protege o tráfego de rede e garante que o front-end receba apenas a carga exata de dados necessária.
+- **Persistência de dados:** optou-se pelo armazenamento em arquivo JSON em memória por se adequar ao escopo da aplicação, garantindo inicialização imediata e facilidade de teste sem dependências externas pesadas de banco de dados.
+- **Testes unitários:** o test runner nativo do Node.js (`node:test`) foi utilizado em conjunto com `tsx` para validar a lógica. A escolha visa manter a aplicação livre de *bloatware* e pacotes pesados como Jest, garantindo testes de execução rápida, $O(1)$ em complexidade de setup e integrados diretamente à esteira de CI no GitHub Actions.
+
+---
+
+### Registro de uso de IA
+
+* **Prompt:**
+  > "Como criar um servidor GraphQL em Node.js com TypeScript, implementar um resolver que filtre sugestões de um arquivo JSON ignorando acentos (mínimo de 4 letras, máximo de 20 resultados) e escrever testes unitários?"
+
+* **O que foi aceito:**
+  - A arquitetura base utilizando `@apollo/server`.
+  - A lógica de filtragem em memória utilizando `Array.prototype.filter()` e `slice(0, 20)` aplicada diretamente no resolver.
+  - A estruturação dos testes utilizando o módulo nativo `node:test` e `node:assert`.
+
+* **O que foi alterado/ajustado:**
+  - **Sistema de módulos:** a IA gerou o código base, mas a compilação falhou devido às configurações restritas de módulos do Node/TypeScript moderno (`NodeNext`). Tive que ajustar manualmente o `tsconfig.json` e o `package.json` (adicionando `"type": "module"`).
+  - **Importação de JSON:** a IA sugeriu um `import` direto do arquivo JSON que quebrou no ES Modules. Ajustei a sintaxe exigida pelas novas versões do Node.js utilizando `with { type: "json" }` para importar os dados com segurança.
+
+* **O que foi rejeitado:**
+  - A IA apresentou opções de usar bancos de dados (como PostgreSQL) com extensões de normalização de texto (como `unaccent`). Rejeitei a abordagem por adicionar complexidade desnecessária ao Docker, optando pelo arquivo JSON que atende perfeitamente ao requisito de simplicidade e execução automatizada do desafio.

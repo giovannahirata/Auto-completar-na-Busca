@@ -6,9 +6,9 @@
 - [x] #3 Configurar esteira de CI no GitHub Actions (Linter e Testes) [PR #2]
 
 ## Etapa 2: Backend & GraphQL
-- [ ] #4 Definir dataset de sugestões e script de povoamento/carga automatizado
-- [ ] #5 Implementar API GraphQL com query de autocomplete (máx 20 sugestões)
-- [ ] #6 Escrever testes para o resolver/serviço de autocomplete
+- [x] #4 Definir dataset de sugestões e script de povoamento/carga automatizado
+- [x] #5 Implementar API GraphQL com query de autocomplete (máx 20 sugestões)
+- [x] #6 Escrever testes para o resolver/serviço de autocomplete
 
 ## Etapa 3: Frontend & UX
 - [ ] #7 Configurar cliente GraphQL no React (Apollo Client)
