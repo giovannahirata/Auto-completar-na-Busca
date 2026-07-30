@@ -11,7 +11,7 @@
 - [x] #6 Escrever testes para o resolver/serviço de autocomplete
 
 ## Etapa 3: Frontend, UX e integração
-- [ ] #7 Prototipar a interface
+- [x] #7 Prototipar a interface
 - [ ] #8 Configurar cliente GraphQL no React (Apollo Client)
 - [ ] #9 Criar interface de busca responsiva com acionamento após 4 caracteres
 - [ ] #10 Implementar dropdown com destaque em negrito, hover/touch e scroll (10 visíveis)
