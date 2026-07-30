@@ -64,3 +64,9 @@ O desafio requer uma aplicação de busca com autocompletar composta por Fronten
 
 * **O que foi rejeitado:**
   - A IA apresentou opções de usar bancos de dados (como PostgreSQL) com extensões de normalização de texto (como `unaccent`). Rejeitei a abordagem por adicionar complexidade desnecessária ao Docker, optando pelo arquivo JSON que atende perfeitamente ao requisito de simplicidade e execução automatizada do desafio.
+
+## Etapa 3: Frontend
+
+### Prototipação da interface
+Antes de iniciar a codificação do frontend, criei um protótipo para guiar o desenvolvimento visual e estrutural do componente de busca:
+![Protótipo da Interface](./docs/prototype.png)
