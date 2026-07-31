@@ -106,7 +106,7 @@ O projeto foi construído utilizando um modelo Cliente-Servidor desacoplado e co
 *   **Frontend (Cliente):** desenvolvido em React com Vite e TypeScript. A interface foi modularizada em componentes. O gerenciamento de estado assíncrono, cache e requisições de rede é de responsabilidade exclusiva do `@apollo/client`.
 *   **Backend (Servidor):** desenvolvido em Node.js com TypeScript, rodando um servidor GraphQL via `@apollo/server`. Ele atua como uma ponte que recebe as requisições *typed-safe*, valida as regras de negócio e consulta a base de dados.
 *   **Camada de dados:** para atender ao escopo de protótipo, a base de dados de termos jurídicos foi armazenada em memória utilizando um arquivo estático JSON, dispensando a necessidade de *migrations* e otimizando o setup local.
-*   **Infraestrutura e CI:** O ambiente local é orquestrado por Docker Compose, isolando as dependências de cada serviço em sua respectiva porta (Vite na 5173 e Apollo na 4000). Foi configurada uma esteira de CI com GitHub Actions para garantir testes automatizados e builds a cada Pull Request.
+*   **Infraestrutura e CI:** O ambiente local é orquestrado por Docker Compose, isolando as dependências de cada serviço em sua respectiva porta (Vite na 3000 e Apollo na 4000). Foi configurada uma esteira de CI com GitHub Actions para garantir testes automatizados e builds a cada Pull Request.
 
 ---
 
