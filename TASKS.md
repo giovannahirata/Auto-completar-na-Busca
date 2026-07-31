@@ -13,9 +13,9 @@
 ## Etapa 3: Frontend, UX e integração
 - [x] #7 Prototipar a interface
 - [x] #8 Configurar cliente GraphQL no React (Apollo Client)
-- [ ] #9 Criar interface de busca responsiva com acionamento após 4 caracteres
-- [ ] #10 Implementar dropdown com destaque em negrito, hover/touch e scroll (10 visíveis)
-- [ ] #11 Otimizar busca (debounce no input e tratamento de requisições concorrentes)
+- [x] #9 Criar interface de busca responsiva com acionamento após 4 caracteres
+- [x] #10 Implementar dropdown com destaque em negrito, hover/touch e scroll (10 visíveis)
+- [x] #11 Otimizar busca (debounce no input e tratamento de requisições concorrentes)
 
 ## Etapa 4: Documentação & Validação
 - [ ] #12 Análise do arquivo starter/suggestions.js no COMMENTS.md
