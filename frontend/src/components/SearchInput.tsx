@@ -47,7 +47,7 @@ export function SearchInput() {
   };
 
   const getRandomIcon = (index: number) => {
-    const icons = [<BookOpen size={16} />, <Scale size={16} />, <Landmark size={16} />];
+    const icons = [<BookOpen key="book" size={16} />, <Scale key="scale" size={16} />, <Landmark key="landmark" size={16} />];
     return icons[index % 3];
   };
 

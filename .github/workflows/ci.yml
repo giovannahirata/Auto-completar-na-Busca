@@ -25,3 +25,18 @@ jobs:
         run: |
           cd backend
           npm ci || npm install
+
+      - name: Lint Frontend
+        run: |
+          cd frontend
+          npm run lint
+
+      - name: Lint Backend
+        run: |
+          cd backend
+          npm run lint
+
+      - name: Test Backend
+        run: |
+          cd backend
+          npm test
