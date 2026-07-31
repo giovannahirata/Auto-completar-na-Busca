@@ -98,3 +98,58 @@ Antes de iniciar a codificação do frontend, criei um protótipo para guiar o d
 ### Desafios e aprendizados
 - Durante a injeção do provedor do Apollo, o compilador do TypeScript e o editor acusavam a ausência de exportação dos hooks (`ApolloProvider`, `useLazyQuery`). O problema provinha de uma reestruturação do pacote `@apollo/client` na versão 4.x somada ao cache do Vite. O desafio foi resolvido realizando o *downgrade* da dependência para a versão `3.x`, que estabilizou as importações sem necessidade de mudar ferramentas do ecossistema.
 - Ao testar as consultas, requisições foram bloqueadas por CORS emitindo um status `(null)`. O aprendizado foi diagnosticar que o bloqueio não era de cabeçalhos da aplicação, mas sim um reflexo do *daemon* do Docker estar inativo localmente. Subir o backend na porta correta (4000) usando o `docker compose up -d` resolveu o fluxo da comunicação.
+
+## Explicação da arquitetura
+
+O projeto foi construído utilizando um modelo Cliente-Servidor desacoplado e conteinerizado, focado em tipagem estática e padronização.
+
+*   **Frontend (Cliente):** desenvolvido em React com Vite e TypeScript. A interface foi modularizada em componentes. O gerenciamento de estado assíncrono, cache e requisições de rede é de responsabilidade exclusiva do `@apollo/client`.
+*   **Backend (Servidor):** desenvolvido em Node.js com TypeScript, rodando um servidor GraphQL via `@apollo/server`. Ele atua como uma ponte que recebe as requisições *typed-safe*, valida as regras de negócio e consulta a base de dados.
+*   **Camada de dados:** para atender ao escopo de protótipo, a base de dados de termos jurídicos foi armazenada em memória utilizando um arquivo estático JSON, dispensando a necessidade de *migrations* e otimizando o setup local.
+*   **Infraestrutura e CI:** O ambiente local é orquestrado por Docker Compose, isolando as dependências de cada serviço em sua respectiva porta (Vite na 5173 e Apollo na 4000). Foi configurada uma esteira de CI com GitHub Actions para garantir testes automatizados e builds a cada Pull Request.
+
+---
+
+## Análise do código `starter/suggestions.js`
+
+Realizei a análise da implementação de referência fornecida para o handler de buscas. Seguem as considerações técnicas antes de refatorar a solução para a versão final:
+
+### O que está correto e faria sentido manter?
+*   **Guard clause (early return):** A verificação `if (query.length < 4)` com um retorno antecipado é uma boa prática. Isso poupa recursos de processamento no servidor para consultas curtas.
+*   **Limpeza de estado:** chamar `setSuggestions([])` quando a string é curta garante que não fiquem dados "fantasmas" de consultas anteriores poluindo a tela quando o usuário apaga o que digitou.
+*   **Sintaxe moderna:** o uso de `async/await` torna o fluxo assíncrono muito mais limpo e legível do que o uso de encadeamento de `.then()`.
+
+### O que faria diferente, e por quê?
+*   **A abordagem do Fetch para GraphQL:** o código utiliza o método `GET` passando a string de busca diretamente na URL (`/graphql?q=${query}`). O padrão consolidado do GraphQL é utilizar o método `POST`, enviando um corpo (body) estruturado em JSON contendo as `queries` e `variables`. 
+    *   *Minha solução:* substituí o `fetch` manual pela integração nativa do Apollo Client (`useLazyQuery`), que além de realizar a requisição no formato correto, gerencia variáveis, *loading states* e cache *out-of-the-box*.
+*   **Acoplamento do Hook React:** Passar uma função de alteração de estado do React (`setSuggestions`) como parâmetro de uma função utilitária cria um forte acoplamento. 
+    *   se precisássemos usar essa função fora de um componente funcional, ela quebraria. O ideal seria a função retornar uma *Promise* com os dados, e o componente chamador ficar responsável por atualizar seu próprio estado.
+*   **Ausência de Debounce:** do jeito que foi escrito, a função é engatilhada imediatamente a cada tecla. Isso pode gerar múltiplas chamadas simultâneas. Na minha implementação, adicionei um *debounce* para aguardar o fim da digitação antes de chamar a API.
+
+### O que mudaria antes de levar para produção?
+Se esse trecho de código fosse para um ambiente produtivo, três falhas precisariam ser corrigidas:
+*   **Falta de tratamento de erros:** não há um bloco `try...catch`. Se a rede oscilar, o servidor estiver fora do ar ou o retorno não for um JSON válido, o comando `response.json()` lançará uma exceção não tratada (Unhandled Promise Rejection), travando ou quebrando o *runtime* do frontend.
+*   **Condição de corrida (race condition):** se o usuário digitar rápido, requisições paralelas serão enviadas. Como a latência de rede é imprevisível, a resposta da requisição mais antiga poderia chegar por último, sobrescrevendo um estado que já estava atualizado com a busca mais recente. (Em produção, precisaríamos do Apollo, React Query ou um `AbortController` nativo).
+*   **Fatiamento no frontend:** a linha `setSuggestions(data.suggestions.slice(0, 10))` resolve o problema visual, mas cria um gargalo de performance no tráfego. Isso significa que o servidor pode ter enviado milhares de registros pela rede para o frontend simplesmente descartar a imensa maioria. A restrição de paginação ou limites (`LIMIT 10`) deve sempre ser implementada no banco de dados / backend.
+
+## Ideias futuras
+
+Se tivesse mais tempo, estas seriam as próximas melhorias que eu priorizaria, na ordem em que abordaria cada uma:
+
+### Persistência com banco de dados real
+Hoje as sugestões vivem em um array carregado de um arquivo JSON e a busca usa `Array.prototype.filter()` em memória. Isso funciona bem para o escopo do desafio, mas não escala além de alguns milhares de termos. Migraria para Postgres com os índices `pg_trgm` e `unaccent`, que permitem busca por similaridade e ignoram acentuação diretamente no banco, tirando essa responsabilidade da camada de aplicação.
+
+### Deploy em produção
+O `Dockerfile` atual roda `npm run dev` — ótimo para desenvolvimento local, mas não é uma imagem de produção. Eu implementaria um build multi-stage (compilando com `tsc`/`vite build` num estágio e servindo os artefatos estáticos/compilados num estágio final mais leve), separaria variáveis de ambiente por ambiente (`.env.production`, `.env.development`) e restringiria o CORS do backend a um domínio específico em vez de aceitar qualquer origem, como está hoje.
+
+### Escala e concorrência
+Adicionaria uma camada de cache (Redis) para os termos mais buscados, reduzindo carga no backend em picos de tráfego, além de rate limiting no resolver do GraphQL para evitar abuso. No frontend, resolveria a limitação que já registrei na análise do `starter/suggestions.js`: usar `AbortController` para cancelar requisições obsoletas quando o usuário digita rápido, evitando que uma resposta antiga sobrescreva uma mais recente.
+
+### Testes de frontend
+A cobertura de testes hoje se concentra no resolver do backend (`resolvers.test.ts`). O componente `SearchInput.tsx` não tem nenhum teste automatizado. Adicionaria testes com Testing Library cobrindo o debounce, o disparo da busca a partir de 4 caracteres, o highlight em negrito e a seleção de uma sugestão.
+
+### Acessibilidade do dropdown
+A implementação atual depende de mouse e touch. Adicionaria os roles ARIA adequados (`combobox`, `listbox`, `option`) e navegação por teclado (setas para navegar entre sugestões, Enter para selecionar, Esc para fechar), tornando o componente utilizável também via leitor de tela e teclado.
+
+### Métricas de busca
+Registraria quais termos buscados não retornam nenhuma sugestão, como forma de identificar lacunas na base de dados e priorizar quais termos jurídicos adicionar ao dataset com o tempo.
