@@ -18,5 +18,5 @@
 - [x] #11 Otimizar busca (debounce no input e tratamento de requisições concorrentes)
 
 ## Etapa 4: Documentação & Validação
-- [ ] #12 Análise do arquivo starter/suggestions.js no COMMENTS.md
-- [ ] #13 Documentar decisões arquiteturais e registro de uso de IA no COMMENTS.md
+- [x] #12 Análise do arquivo starter/suggestions.js no COMMENTS.md
+- [x] #13 Documentar decisões arquiteturais e registro de uso de IA no COMMENTS.md
