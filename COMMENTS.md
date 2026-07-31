@@ -64,3 +64,37 @@ O desafio requer uma aplicação de busca com autocompletar composta por Fronten
 
 * **O que foi rejeitado:**
   - A IA apresentou opções de usar bancos de dados (como PostgreSQL) com extensões de normalização de texto (como `unaccent`). Rejeitei a abordagem por adicionar complexidade desnecessária ao Docker, optando pelo arquivo JSON que atende perfeitamente ao requisito de simplicidade e execução automatizada do desafio.
+
+## Etapa 3: Frontend
+
+### Prototipação da interface
+Antes de iniciar a codificação do frontend, criei um protótipo para guiar o desenvolvimento visual e estrutural do componente de busca:
+![Protótipo da Interface](./docs/prototype.png)
+
+### Decisões de arquitetura e código
+- **Integração GraphQL no React:** a comunicação com o backend foi centralizada através do `@apollo/client`, utilizando o hook `useLazyQuery`. Isso garante que a requisição só seja disparada quando as restrições forem satisfeitas.
+- **Debounce:** implementei um debounce nativo de 300ms utilizando `useEffect` e `setTimeout`.
+- **UX:** o dropdown de sugestões possui a regra de só renderizar após o input conter no mínimo 4 caracteres. A interface foi ajustada para exibir exatamente 10 resultados (altura fixa de 48px por item num container de 480px), adicionando scroll interno (`overflowY: auto`) para as demais opções.
+- **Manipulação de highlight e eventos:** o termo pesquisado recebe destaque em negrito dinamicamente através de uma expressão regular que fatia a string. Também foram adicionados feedbacks visuais e táteis na interação de clique (`onMouseDown`), garantindo o preenchimento automático do input com o termo selecionado.
+
+---
+
+### Registro de uso de IA
+
+* **Prompt:**
+  > "Como criar um componente React de auto-completar integrado ao Apollo Client, com debounce, destacando o termo buscado em negrito, limitando o dropdown a 10 itens com scroll e disparando a busca apenas após 4 caracteres?"
+
+* **O que foi aceito:**
+  - A estrutura do input de busca e a lógica de Regex para particionar a string de retorno, injetando as tags `<strong>` ao redor dos fragmentos que dão *match* com o termo digitado.
+  - A lógica base nativa para o debounce usando `useEffect`, dispensando a instalação de bibliotecas externas de utilitários.
+
+* **O que foi alterado/ajustado/recusado:**
+  - **Cálculo de viewport do Dropdown:** A IA gerou regras genéricas de CSS que não garantiam a exibição exata de 10 itens como estipulado no desafio. Ajustei manualmente as propriedades de `height` e `padding` das tags `<li>` para casar com o limite de `maxHeight` da lista, forçando a exibir apenas os 10 primeiros registros antes de acionar o scroll.
+  - **Comportamentos de seleção:** adicionei estados (`isOpen`) e funções (`handleSelect`) para garantir que, ao clicar numa sugestão, o *dropdown* fosse recolhido e o valor do *input* substituído pela palavra clicada.
+  - **Conflito de tema:** A UI estava sendo forçada para cores escuras devido às variáveis padrão criadas no `index.css` pelo Vite (que captura o dark mode do SO). O arquivo global foi limpo e o background branco foi fixado em nível de componente para preservar o layout desenhado no protótipo.
+
+---
+
+### Desafios e aprendizados
+- Durante a injeção do provedor do Apollo, o compilador do TypeScript e o editor acusavam a ausência de exportação dos hooks (`ApolloProvider`, `useLazyQuery`). O problema provinha de uma reestruturação do pacote `@apollo/client` na versão 4.x somada ao cache do Vite. O desafio foi resolvido realizando o *downgrade* da dependência para a versão `3.x`, que estabilizou as importações sem necessidade de mudar ferramentas do ecossistema.
+- Ao testar as consultas, requisições foram bloqueadas por CORS emitindo um status `(null)`. O aprendizado foi diagnosticar que o bloqueio não era de cabeçalhos da aplicação, mas sim um reflexo do *daemon* do Docker estar inativo localmente. Subir o backend na porta correta (4000) usando o `docker compose up -d` resolveu o fluxo da comunicação.

@@ -10,12 +10,13 @@
 - [x] #5 Implementar API GraphQL com query de autocomplete (máx 20 sugestões)
 - [x] #6 Escrever testes para o resolver/serviço de autocomplete
 
-## Etapa 3: Frontend & UX
-- [ ] #7 Configurar cliente GraphQL no React (Apollo Client)
-- [ ] #8 Criar interface de busca responsiva com acionamento após 4 caracteres
-- [ ] #9 Implementar dropdown com destaque em negrito, hover/touch e scroll (10 visíveis)
-- [ ] #10 Otimizar busca (debounce no input e tratamento de requisições concorrentes)
+## Etapa 3: Frontend, UX e integração
+- [x] #7 Prototipar a interface
+- [x] #8 Configurar cliente GraphQL no React (Apollo Client)
+- [x] #9 Criar interface de busca responsiva com acionamento após 4 caracteres
+- [x] #10 Implementar dropdown com destaque em negrito, hover/touch e scroll (10 visíveis)
+- [x] #11 Otimizar busca (debounce no input e tratamento de requisições concorrentes)
 
 ## Etapa 4: Documentação & Validação
-- [ ] #11 Análise do arquivo starter/suggestions.js no COMMENTS.md
-- [ ] #12 Documentar decisões arquiteturais e registro de uso de IA no COMMENTS.md
+- [ ] #12 Análise do arquivo starter/suggestions.js no COMMENTS.md
+- [ ] #13 Documentar decisões arquiteturais e registro de uso de IA no COMMENTS.md
