@@ -48,7 +48,7 @@ Você pode rodar o projeto de forma automatizada usando o Docker (recomendado) o
 
 1. Clone o repositório e acesse a pasta raiz:
    ```bash
-   git clone [https://github.com/giovannahirata/Auto-completar-na-Busca.git](https://github.com/giovannahirata/Auto-completar-na-Busca.git)
+   git clone https://github.com/giovannahirata/Auto-completar-na-Busca.git
    cd Auto-completar-na-Busca
    ```
 
